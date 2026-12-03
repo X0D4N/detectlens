@@ -9,15 +9,15 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from backend.ai.anthropic import AnthropicAdapter
 from backend.ai.base import (
     AIError,
     ChatMessage,
     ai_available,
     get_adapter,
 )
-from backend.ai.openai_compat import OpenAICompatAdapter
-from backend.ai.anthropic import AnthropicAdapter
 from backend.ai.ollama import OllamaAdapter
+from backend.ai.openai_compat import OpenAICompatAdapter
 from backend.ai.prompts import (
     build_redacted_context,
     draft_rule,

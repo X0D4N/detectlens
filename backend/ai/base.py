@@ -63,9 +63,9 @@ def get_adapter(config: Any) -> Optional[LLMAdapter]:
     or the provider needs an API key and none is configured.
     """
     # Imported lazily to avoid circular imports (adapters import base).
-    from .openai_compat import OpenAICompatAdapter
     from .anthropic import AnthropicAdapter
     from .ollama import OllamaAdapter
+    from .openai_compat import OpenAICompatAdapter
 
     if _safe_str(config, "local_only", False):
         return None

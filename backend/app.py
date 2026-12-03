@@ -60,7 +60,6 @@ from .report import render_markdown_report
 from .validate import validate_rule_xml
 from .wazuh_rules import Rule, parse_ruleset
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 UPLOADS_DIR = PROJECT_ROOT / "uploads"

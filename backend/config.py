@@ -23,7 +23,6 @@ from pathlib import Path
 
 import yaml
 
-
 CONFIG_DIR_NAME = ".detectlens"
 CONFIG_FILE_NAME = "config.yaml"
 VALID_PROVIDERS = ("none", "openai_compat", "anthropic", "ollama")

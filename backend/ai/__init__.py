@@ -1,5 +1,6 @@
 """DetectLens AI provider layer: adapters, factory, and prompt templates."""
 
+from .anthropic import AnthropicAdapter
 from .base import (
     AIError,
     ChatMessage,
@@ -7,9 +8,8 @@ from .base import (
     ai_available,
     get_adapter,
 )
-from .openai_compat import OpenAICompatAdapter
-from .anthropic import AnthropicAdapter
 from .ollama import OllamaAdapter
+from .openai_compat import OpenAICompatAdapter
 from .prompts import (
     build_redacted_context,
     draft_rule,
