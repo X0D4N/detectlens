@@ -30,7 +30,6 @@ from .attack_data import Technique
 from .posture import PostureReport
 from .wazuh_rules import Rule
 
-
 # Tactics where a blind spot is treated as critical.
 HIGH_VALUE_TACTICS = {
     "Execution",

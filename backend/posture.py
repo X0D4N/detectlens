@@ -43,7 +43,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .alerts import count_by_rule, Alert
+from .alerts import Alert, count_by_rule
 from .attack_data import TACTICS, Technique
 from .wazuh_rules import Rule
 

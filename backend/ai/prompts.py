@@ -20,7 +20,6 @@ from typing import Callable, Optional
 
 from .base import ChatMessage
 
-
 _GROUNDING = (
     "You are a security analyst assistant inside DetectLens, a Wazuh-native "
     "detection posture management tool.\n\n"

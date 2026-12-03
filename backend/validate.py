@@ -24,7 +24,6 @@ import re
 from dataclasses import dataclass, field
 from xml.etree import ElementTree as ET
 
-
 MITRE_ID_RE = re.compile(r"^T\d{4}(\.\d{3})?$")
 
 

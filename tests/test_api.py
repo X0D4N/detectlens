@@ -21,7 +21,6 @@ from backend.attack_data import TACTICS, load_attack_subset
 from backend.posture import compute_posture
 from backend.wazuh_rules import parse_ruleset
 
-
 SEED = appmod.PROJECT_ROOT / "data" / "seed"
 
 

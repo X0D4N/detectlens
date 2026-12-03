@@ -13,7 +13,6 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-
 # The 14 ATT&CK enterprise tactics in canonical matrix order.
 TACTICS: list[str] = [
     "Reconnaissance",

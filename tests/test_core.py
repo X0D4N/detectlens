@@ -27,7 +27,6 @@ from backend.report import render_markdown_report
 from backend.validate import validate_rule_xml
 from backend.wazuh_rules import parse_rule_file, parse_ruleset
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
