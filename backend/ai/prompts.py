@@ -16,7 +16,7 @@ caller-supplied redaction callable (do not import redact.py here).
 
 from __future__ import annotations
 
-from typing import Callable, Optional
+from collections.abc import Callable
 
 from .base import ChatMessage
 
@@ -36,7 +36,7 @@ RedactFn = Callable[[str, dict], str]
 
 
 def redact_prompt_payload(text: str, toggles: dict,
-                          redact_fn: Optional[RedactFn] = None) -> str:
+                          redact_fn: RedactFn | None = None) -> str:
     """Apply a caller-supplied redaction callable to ``text``.
 
     ``redact_fn`` is duck-typed: any callable ``(text, toggles) -> str``,
@@ -50,7 +50,7 @@ def redact_prompt_payload(text: str, toggles: dict,
 
 
 def build_redacted_context(parts: list[str], toggles: dict,
-                            redact_fn: Optional[RedactFn] = None) -> str:
+                            redact_fn: RedactFn | None = None) -> str:
     """Redact each part and join them into one evidence block."""
     return "\n\n".join(redact_prompt_payload(p, toggles, redact_fn) for p in parts)
 
@@ -99,7 +99,7 @@ def _next_rule_id(existing_rule_ids: list[int]) -> int:
 
 
 def draft_rule(technique: dict, existing_rule_ids: list[int],
-               sample_xml: Optional[str]) -> list[ChatMessage]:
+               sample_xml: str | None) -> list[ChatMessage]:
     """Draft ONE Wazuh <rule> XML block for a MITRE technique."""
     tid = technique.get("id", "unknown")
     tname = technique.get("name", "unknown technique")
