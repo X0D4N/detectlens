@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 
 class AIError(Exception):
@@ -56,7 +56,7 @@ def _safe_str(config: Any, attr: str, default: Any = None) -> Any:
     return getattr(config, attr, default)
 
 
-def get_adapter(config: Any) -> Optional[LLMAdapter]:
+def get_adapter(config: Any) -> LLMAdapter | None:
     """Build the configured adapter, or None when AI is unavailable.
 
     Returns None when: ``config.local_only`` is True, ``provider == "none"``,

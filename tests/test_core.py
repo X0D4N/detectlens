@@ -347,7 +347,7 @@ def test_engine_missing_telemetry():
     assert entry["technique_id"] == "T2005"
     assert entry["technique_name"] == "Exfil Alpha"
     assert entry["data_components"] == ["Network Traffic: Network Traffic Content"]
-    assert "reason" in entry and entry["reason"]
+    assert entry.get("reason")
 
 
 def test_engine_posture_score_and_totals():
