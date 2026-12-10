@@ -20,6 +20,16 @@ jobs:
         run: python -m pytest tests/ -q
       - name: Key-hygiene scan
         run: |
-          ! grep -rEn "sk-(live|test)-[A-Za-z0-9]{8,}|AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY" \
+          # A token shaped like key material fails the build unless the token itself is marked fake, which is how the
+          # test fixtures read (sk-test-FAKEKEY123). The marker has to be inside the token, so a real key cannot hide
+          # behind a comment or a nearby word, and the old whole-file exemption for test_key_hygiene is gone: every
+          # file is scanned now, and only a self-declared fake token is let through.
+          found=$(grep -rEoh "sk-(live|test)-[A-Za-z0-9]{8,}|AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY" \
             --include="*.py" --include="*.json" --include="*.xml" --include="*.yaml" --include="*.yml" \
-            . | grep -v "test_key_hygiene" || (echo "possible key material found" && exit 1)
+            . | grep -vE 'FAKE|EXAMPLE|DUMMY|PLACEHOLDER' || true)
+          if [ -n "$found" ]; then
+            echo "possible key material found:"
+            echo "$found"
+            exit 1
+          fi
+          echo "no key material found"
