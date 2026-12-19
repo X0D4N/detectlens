@@ -257,6 +257,18 @@ def test_load_alerts_rejects_malformed(tmp_path):
         load_alerts(p)
 
 
+def test_load_alerts_ndjson_error_names_the_real_file_line(tmp_path):
+    p = tmp_path / "alerts.ndjson"
+    p.write_text(
+        "\n"  # line 1 is blank and is skipped, not counted
+        '{"timestamp": "2026-12-01T00:00:00Z", "rule_id": 1}\n'
+        "\n"
+        '{"timestamp": "not-a-time", "rule_id": 2}\n'  # line 4 is the bad one
+    )
+    with pytest.raises(ValueError, match="line 4"):
+        load_alerts(p)
+
+
 def test_filter_days():
     now = datetime.now(timezone.utc)
     alerts = [

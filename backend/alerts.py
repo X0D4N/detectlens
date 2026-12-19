@@ -64,6 +64,7 @@ def load_alerts(path: str | Path) -> list[Alert]:
         label = "index"
     else:
         raw = []
+        line_numbers: list[int] = []
         for line_no, line in enumerate(text.splitlines(), start=1):
             line = line.strip()
             if not line:
@@ -74,7 +75,10 @@ def load_alerts(path: str | Path) -> list[Alert]:
                 raise ValueError(
                     f"{path}: malformed NDJSON at line {line_no}: {exc}"
                 ) from exc
-        records = list(zip(range(1, len(raw) + 1), raw, strict=True))
+            # Remember the real file line: blank lines are skipped above, so a
+            # record index is not the line a reader should look at.
+            line_numbers.append(line_no)
+        records = list(zip(line_numbers, raw, strict=True))
         label = "line"
     alerts: list[Alert] = []
     for i, item in records:
