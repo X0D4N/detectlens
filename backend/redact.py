@@ -2,10 +2,12 @@
 
 Heuristics (documented honestly, with known limits):
 
-- IP addresses: dotted-quad tokens ``\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b`` are
-  replaced with ``[REDACTED_IP]``.  IPv6, CIDR notation and octets above 255
-  are NOT validated or matched — the pattern is deliberately loose to catch
-  anything that looks like an IPv4 address.
+- IP addresses: dotted-quad tokens ``\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b`` and
+  IPv6 literals (full and ``::``-compressed forms, validated with
+  ``ipaddress.IPv6Address``) are replaced with ``[REDACTED_IP]``.  CIDR
+  prefixes are left in place after the address, and octets above 255 are
+  not validated — the IPv4 pattern is deliberately loose to catch anything
+  that looks like an IPv4 address.
 - Hostnames: FQDN-shaped tokens (two or more dot-separated labels ending in
   a letter-only TLD, e.g. ``web-01.corp.example.com``) become
   ``[REDACTED_HOST]``; so do bare tokens after ``agent:``/``host:``/
@@ -24,6 +26,7 @@ idempotent: redacting twice gives the same result as redacting once.
 
 from __future__ import annotations
 
+import ipaddress
 import re
 from dataclasses import dataclass
 
@@ -39,6 +42,16 @@ class RedactionToggles:
 
 
 IP_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+
+# IPv6 candidates: two or more colon-separated hex groups, with "::"
+# compression allowed.  A candidate is only redacted when
+# ipaddress.IPv6Address accepts it, so lookalikes such as MAC addresses
+# (six 2-hex groups, no compression) and clock times stay untouched.
+_IPV6_CANDIDATE_RE = re.compile(
+    r"(?<![0-9A-Fa-f:])[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7}"
+    r"(?:\.(?:\d{1,3}\.){2}\d{1,3})?"
+    r"(?![0-9A-Fa-f:])(?!\.\d)"
+)
 
 # "agent: web-01", "host=server02", "hostname: db-01.corp.example.com"
 _HOST_VALUE = r"[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?"
@@ -63,6 +76,20 @@ USER_LOGGED_RE = re.compile(rf"\bUser\s+({_USER_VALUE})\s+logged\b")
 UID_RE = re.compile(rf"\buid=({_USER_VALUE})")
 
 
+def _redact_ipv6(text: str, token: str) -> str:
+    """Replace every validated IPv6 literal in *text* with *token*."""
+
+    def _repl(match: re.Match) -> str:
+        candidate = match.group(0)
+        try:
+            ipaddress.IPv6Address(candidate)
+        except ValueError:
+            return candidate
+        return token
+
+    return _IPV6_CANDIDATE_RE.sub(_repl, text)
+
+
 def _replace_group1(pattern: re.Pattern, text: str, token: str) -> str:
     """Replace only capture group 1 of each match, keeping the surrounding
     key text (e.g. ``user: ``) intact."""
@@ -85,6 +112,9 @@ def redact_text(text: str, toggles: RedactionToggles | None = None) -> str:
         toggles = RedactionToggles()
     out = text
     if toggles.ips:
+        # IPv6 first: an IPv4-mapped literal such as ::ffff:10.0.0.1 must be
+        # taken as one address, not split by the dotted-quad pattern.
+        out = _redact_ipv6(out, "[REDACTED_IP]")
         out = IP_RE.sub("[REDACTED_IP]", out)
     if toggles.usernames:
         # Usernames before FQDNs so that "user: j.doe" is treated as a

@@ -535,6 +535,42 @@ def test_redaction_idempotent():
     assert redact_text(once) == once
 
 
+def test_redaction_ipv6_literals():
+    """IPv6 literals are PII too, and the old pattern only knew IPv4.
+
+    Full, compressed and IPv4-mapped forms must all go; the prefix or
+    zone suffix around them is not part of the address.
+    """
+    for literal in (
+        "fe80::1",
+        "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+        "2001:db8::ff00:42:8329",
+        "::1",
+        "::ffff:10.0.0.1",
+    ):
+        out = redact_text(f"alert from {literal} on web-01")
+        assert "[REDACTED_IP]" in out, (literal, out)
+        assert literal not in out, (literal, out)
+
+
+def test_redaction_leaves_non_addresses_alone():
+    """MAC addresses, clock times and version strings are not addresses."""
+    for text in ("aa:bb:cc:dd:ee:ff", "12:30:45", "build 1.2.3 ok", "ratio 3:1:2"):
+        assert redact_text(text) == text, text
+
+
+def test_redaction_ipv6_respects_toggle():
+    text = "from fe80::1 on web-01"
+    assert redact_text(text, RedactionToggles(ips=False)) == text
+    assert "[REDACTED_IP]" in redact_text(text, RedactionToggles(hostnames=False))
+
+
+def test_redaction_ipv6_idempotent():
+    text = "alert fe80::1 and ::ffff:10.0.0.1 user: jdoe"
+    once = redact_text(text)
+    assert redact_text(once) == once
+
+
 # ---------------------------------------------------------------------------
 # Report tests
 # ---------------------------------------------------------------------------
